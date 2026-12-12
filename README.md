@@ -11,6 +11,11 @@ Das Häkchen bei den Commits zeigt, ob alles durchläuft.
 | Ordner | Artikel | Boards | Bibliothek |
 |---|---|---|---|
 | `dfplayer-fehlersuche` | DFPlayer Mini funktioniert nicht? (in Arbeit) | Uno, Nano, Mega, Nano Every, ESP32 | DFRobotDFPlayerMini 1.0.6 (DFRobot) |
+| `feuerwache_blaulicht` | Feuerwache: mehrere Dinge gleichzeitig (in Arbeit), Schritt 1 | Uno, Nano | – |
+| `feuerwache_zwei_lichter` | Feuerwache: mehrere Dinge gleichzeitig (in Arbeit), Schritt 2 | Uno, Nano | – |
+| `feuerwache_tor` | Feuerwache: mehrere Dinge gleichzeitig (in Arbeit), Schritt 3 | Uno, Nano, Nano Every | Servo 1.3.0 (Arduino) |
+| `feuerwache` | Feuerwache: mehrere Dinge gleichzeitig (in Arbeit), ganzer Ablauf | Uno, Nano, Nano Every | Servo 1.3.0 (Arduino) |
+| `bahnuebergang` | [Bahnübergang mit Arduino](https://starthardware.org/bahnuebergang-schranke-und-andreaskreuz-mit-arduino/) (Version 2, in Arbeit) | Uno, Nano, Nano Every | MobaTools 3.1.3 (MicroBahner) |
 | `feuchte_rohwert` | [Arduino Feuchtigkeitssensor](https://starthardware.org/arduino-feuchtigkeitssensor/) (Rohwert) | Uno | – |
 | `feuchte` | [Arduino Feuchtigkeitssensor](https://starthardware.org/arduino-feuchtigkeitssensor/) | Uno | – |
 | `lcd_parallel` | [LCD am Arduino](https://starthardware.org/lcd/) (ohne I2C-Adapter) | Uno | LiquidCrystal 1.0.7 (Arduino) |
