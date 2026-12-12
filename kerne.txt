@@ -1,0 +1,4 @@
+# Board-Pakete mit Version, gegen die alle Sketche übersetzt werden
+arduino:avr@1.8.7
+arduino:megaavr@1.8.8
+esp32:esp32@3.3.10

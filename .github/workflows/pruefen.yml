@@ -1,0 +1,25 @@
+name: Sketche übersetzen
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  uebersetzen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Board-Pakete und Bibliotheken zwischenspeichern
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: arduino-${{ hashFiles('kerne.txt', '*/pruefen.txt') }}
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Alle Sketche übersetzen
+        run: INSTALLIEREN=1 ./pruefe-alle.sh

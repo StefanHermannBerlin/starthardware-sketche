@@ -1,0 +1,7 @@
+# Boards, für die der Sketch bei jedem Push übersetzt wird, und Bibliotheken mit Version
+board arduino:avr:uno
+board arduino:avr:nano:cpu=atmega328old
+board arduino:avr:mega
+board arduino:megaavr:nona4809
+board esp32:esp32:esp32
+bibliothek DFRobotDFPlayerMini@1.0.6
