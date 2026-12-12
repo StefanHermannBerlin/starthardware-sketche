@@ -11,11 +11,16 @@ Das Häkchen bei den Commits zeigt, ob alles durchläuft.
 | Ordner | Artikel | Boards | Bibliothek |
 |---|---|---|---|
 | `dfplayer-fehlersuche` | DFPlayer Mini funktioniert nicht? (in Arbeit) | Uno, Nano, Mega, Nano Every, ESP32 | DFRobotDFPlayerMini 1.0.6 (DFRobot) |
+| `feuchte_rohwert` | [Arduino Feuchtigkeitssensor](https://starthardware.org/arduino-feuchtigkeitssensor/) (Rohwert) | Uno | – |
 | `feuchte` | [Arduino Feuchtigkeitssensor](https://starthardware.org/arduino-feuchtigkeitssensor/) | Uno | – |
+| `lcd_parallel` | [LCD am Arduino](https://starthardware.org/lcd/) (ohne I2C-Adapter) | Uno | LiquidCrystal 1.0.7 (Arduino) |
 | `i2c_lcd` | [LCD am Arduino](https://starthardware.org/lcd/#i2c) | Uno | LiquidCrystal I2C 1.1.2 (Frank de Brabander) |
 | `scanner` | [LCD am Arduino](https://starthardware.org/lcd/#i2c) (I2C-Scanner) | Uno | – |
 | `lektion4` | [Lektion 4: Unser erster eigener Stromkreis](https://starthardware.org/lektion-4-unser-erster-eigener-stromkreis/) | Uno | – |
 | `pwm_fade` | [PWM](https://starthardware.org/pwm/) | Uno | – |
+| `serial_hallo` | [Arduino Serial Print](https://starthardware.org/arduino-serial-print/) (Beispiel 1) | Uno | – |
+| `serial_millis` | [Arduino Serial Print](https://starthardware.org/arduino-serial-print/) (Beispiel 2) | Uno | – |
+| `serial_balken` | [Arduino Serial Print](https://starthardware.org/arduino-serial-print/) (Beispiel 4) | Uno | – |
 | `serial_plot` | [Arduino Serial Print](https://starthardware.org/arduino-serial-print/) | Uno | – |
 | `serial_wait` | [Arduino Serial Print](https://starthardware.org/arduino-serial-print/) | Uno | – |
 | `taster_led` | [Arduino und Taster](https://starthardware.org/arduino-und-taster/) | Uno | – |

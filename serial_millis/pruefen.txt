@@ -1,0 +1,2 @@
+# Boards, für die der Sketch bei jedem Push übersetzt wird, und Bibliotheken mit Version
+board arduino:avr:uno
