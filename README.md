@@ -31,6 +31,24 @@ Das Häkchen bei den Commits zeigt, ob alles durchläuft.
 | `taster_led` | [Arduino und Taster](https://starthardware.org/arduino-und-taster/) | Uno | – |
 | `taster_millis` | [Arduino und Taster](https://starthardware.org/arduino-und-taster/) | Uno | – |
 | `taster_bounce` | [Arduino und Taster](https://starthardware.org/arduino-und-taster/) | Uno | Bounce2 2.71 (Thomas O Fredericks) |
+| `cube01_led_an` | [Arduino im Unterricht](https://starthardware.org/arduino-unterricht/), Stunde 1 | Nano (Funduino Cube) | – |
+| `cube02_ampel` | Arduino im Unterricht, Stunde 2 | Nano (Funduino Cube) | – |
+| `cube03_melodie` | Arduino im Unterricht, Stunde 3 | Nano (Funduino Cube) | – |
+| `cube04_fussgaengerampel` | Arduino im Unterricht, Stunde 4 | Nano (Funduino Cube) | – |
+| `cube05_drehregler`, `cube05_dimmer` | Arduino im Unterricht, Stunde 5 | Nano (Funduino Cube) | – |
+| `cube06_nachtlicht` | Arduino im Unterricht, Stunde 6 | Nano (Funduino Cube) | – |
+| `cube07_alarmanlage` | Arduino im Unterricht, Stunde 7 | Nano (Funduino Cube) | – |
+| `cube08_display` | Arduino im Unterricht, Stunde 8 | Nano (Funduino Cube) | SSD1306Ascii 1.3.5 (Bill Greiman) |
+| `cube09_lueftungsampel` | Arduino im Unterricht, Stunde 9 | Nano (Funduino Cube) | DHT sensor library 1.4.7 (Adafruit), SSD1306Ascii 1.3.5 |
+| `cube10_einparkhilfe`, `cube10_schallgeschwindigkeit` | Arduino im Unterricht, Stunde 10 | Nano (Funduino Cube) | – |
+| `cube11_zeiger`, `cube11_thermometer` | Arduino im Unterricht, Stunde 11 | Nano (Funduino Cube) | Servo 1.3.0 (Arduino), DHT sensor library 1.4.7 |
+| `cube12_ledring` | Arduino im Unterricht, Stunde 12 | Nano (Funduino Cube) | Adafruit NeoPixel 1.16.0 (Adafruit) |
+| `cube13_codes`, `cube13_fernbedienung` | Arduino im Unterricht, Stunde 13 | Nano (Funduino Cube) | IRremote 4.7.1 (shirriff, z3t0, ArminJo) |
+| `cube14_wasserwaage` | Arduino im Unterricht, Stunde 14 | Nano (Funduino Cube) | SSD1306Ascii 1.3.5 |
+| `cube15_reaktionsspiel` | Arduino im Unterricht, Stunde 15 | Nano (Funduino Cube) | SSD1306Ascii 1.3.5 |
+
+Die `cube…`-Sketche gehören zum Kurs für Lehrkräfte mit dem Funduino Cube. Die Pins sind fest
+auf der Platine verdrahtet. Übersetzt, aber nicht am Cube getestet.
 
 ## So bekommst du einen Sketch
 

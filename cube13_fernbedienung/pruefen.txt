@@ -1,0 +1,4 @@
+# Boards, für die der Sketch bei jedem Push übersetzt wird, und Bibliotheken mit Version
+board arduino:avr:nano
+board arduino:avr:nano:cpu=atmega328old
+bibliothek IRremote@4.7.1
