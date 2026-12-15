@@ -1,5 +1,5 @@
 // Funduino Cube, Stunde 13, Teil 2: LEDs per Fernbedienung schalten
-// Taste 1, 2, 3 schalten die rote, gelbe und grüne LED (Nr. 1) um, Taste 0 schaltet alle aus.
+// Taste 1, 2, 3 schalten die rote, gelbe und grüne LED an, Taste 0 schaltet alle aus.
 // Die Codes stehen unten in der Codetabelle. Trage die Werte ein, die cube13_codes
 // für deine Fernbedienung anzeigt.
 // Bibliothek: IRremote (shirriff, z3t0, ArminJo), Version 4.x.
@@ -16,11 +16,6 @@ const int CODE_TASTE_1 = -1;
 const int CODE_TASTE_2 = -1;
 const int CODE_TASTE_3 = -1;
 const int CODE_TASTE_0 = -1;
-
-// LED umschalten: aus wird an, an wird aus
-void umschalten(int pin) {
-  digitalWrite(pin, !digitalRead(pin));
-}
 
 void setup() {
   pinMode(ledRot, OUTPUT);
@@ -39,11 +34,11 @@ void loop() {
     if (!wiederholung) {
       Serial.println(code);
       if (code == CODE_TASTE_1) {
-        umschalten(ledRot);
+        digitalWrite(ledRot, HIGH);
       } else if (code == CODE_TASTE_2) {
-        umschalten(ledGelb);
+        digitalWrite(ledGelb, HIGH);
       } else if (code == CODE_TASTE_3) {
-        umschalten(ledGruen);
+        digitalWrite(ledGruen, HIGH);
       } else if (code == CODE_TASTE_0) {
         digitalWrite(ledRot, LOW);
         digitalWrite(ledGelb, LOW);
