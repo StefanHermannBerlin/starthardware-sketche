@@ -1,7 +1,7 @@
 // Funduino Cube, Stunde 4: Fußgängerampel mit Taster
 // Die Autoampel (Nr. 1) steht auf Grün. Drückt jemand den Taster (Nr. 2),
 // schaltet sie über Gelb auf Rot. Der Lautsprecher (Nr. 4) tickt,
-// solange die Fußgänger gehen dürfen. Danach wird es wieder grün.
+// solange alle zu Fuß über die Straße dürfen. Danach wird es wieder grün.
 // EVA: Eingabe = Taster, Verarbeitung = if-Abfrage, Ausgabe = LEDs und Ton.
 
 const int ledRot       = 12;   // rote LED an D12
@@ -10,7 +10,7 @@ const int ledGruen     = 10;   // grüne LED an D10
 const int taster       = 9;    // Taster an D9, gedrückt = HIGH
 const int lautsprecher = 7;    // Lautsprecher an D7
 
-const int gehZeit = 5;         // so viele Sekunden dürfen die Fußgänger gehen
+const int gehZeit = 5;         // so viele Sekunden dauert die Fußgängerphase
 
 void setup() {
   pinMode(ledRot, OUTPUT);
@@ -32,7 +32,7 @@ void loop() {
     digitalWrite(ledRot, HIGH);
     delay(1000);
 
-    // Fußgänger gehen: jede Sekunde ein Tick
+    // Fußgängerphase: jede Sekunde ein Tick
     for (int s = 0; s < gehZeit; s++) {
       tone(lautsprecher, 1000, 50);
       delay(1000);
