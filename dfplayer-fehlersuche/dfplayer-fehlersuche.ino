@@ -3,30 +3,31 @@
 //
 // Bibliothek: DFRobotDFPlayerMini von DFRobot, Version 1.0.6
 // (Bibliotheksverwalter, Suche „DFRobotDFPlayerMini“).
-// Übersetzt für Uno, Nano, Mega, Nano Every und ESP32.
-// Noch nicht an einem echten DFPlayer getestet.
+// Übersetzt für Uno, Nano, Mega, Leonardo, Nano Every und ESP32-DevKit (WROOM).
+// Nachbauten verhalten sich verschieden. An einem echten DFPlayer
+// ist dieser Sketch noch nicht gelaufen.
 //
 // Anschluss am Uno oder Nano:
 //   DFPlayer VCC   -> 5V
 //   DFPlayer GND   -> GND
 //   DFPlayer TX    -> Pin 10
 //   DFPlayer RX    -> 1-kOhm-Widerstand -> Pin 11
-//   DFPlayer SPK1  -> Lautsprecher (8 Ohm, höchstens 3 W)
+//   DFPlayer SPK1  -> Lautsprecher (8 Ohm, mindestens 4 Ohm, 1 bis 3 W)
 //   DFPlayer SPK2  -> Lautsprecher (SPK1 und SPK2 nie an GND)
 //   DFPlayer BUSY  -> Pin 4 (optional)
 //
-// Seriellen Monitor auf 115200 Baud stellen.
+// Seriellen Monitor auf 115200 Baud und "Neue Zeile" stellen.
 
 #include <DFRobotDFPlayerMini.h>
 
 // ---------- Einstellungen ----------
-const bool mitQuittung = true;     // auf false stellen, wenn ein Nachbau "Time Out!" meldet
+const bool mitQuittung = false;    // true nur zum Vergleich: manche Nachbauten hängen damit
 const int startLautstaerke = 15;   // 0 bis 30; zum Testen nicht zu laut
 const int busyPin = 4;             // BUSY des DFPlayers (LOW = spielt), -1 = nicht angeschlossen
 
 // ---------- Serielle Schnittstelle zum DFPlayer ----------
 #if defined(ESP32)
-// ESP32: zweite Hardware-Schnittstelle. Der ESP32 hat 3,3 V, kein Widerstand nötig.
+// ESP32-DevKit: zweite Hardware-Schnittstelle. DFPlayer aus 3V3 versorgen.
 const int rxPin = 16;              // an TX des DFPlayers
 const int txPin = 17;              // an RX des DFPlayers
 HardwareSerial dfSerial(2);
@@ -44,6 +45,13 @@ SoftwareSerial dfSerial(rxPin, txPin);
 const char anschluss[] = "SoftwareSerial, RX = Pin 10, TX = Pin 11";
 #endif
 
+// Abfragen an den DFPlayer (Befehlsnummern aus dem Datenblatt)
+const uint8_t FRAGE_ZUSTAND = 0x42;
+const uint8_t FRAGE_LAUTSTAERKE = 0x43;
+const uint8_t FRAGE_DATEIEN = 0x48;
+const uint8_t FRAGE_AKTUELLE_DATEI = 0x4C;
+const uint8_t FRAGE_ORDNER = 0x4F;
+
 DFRobotDFPlayerMini player;
 
 int lautstaerke = startLautstaerke;
@@ -59,13 +67,14 @@ void zeigeFehler(int code) {
   Serial.print(code);
   Serial.print(F(": "));
   switch (code) {
-    case Busy:             Serial.println(F("beschäftigt oder keine Karte (Bibliothek: \"Card not found\")")); break;
+    case Busy:             Serial.println(F("beschäftigt oder keine Karte (im Beispiel der Bibliothek: \"Card not found\")")); break;
     case Sleeping:         Serial.println(F("schläft (Sleeping)")); break;
     case SerialWrongStack: Serial.println(F("Befehl kam verstümmelt an (Get Wrong Stack)")); break;
     case CheckSumNotMatch: Serial.println(F("Prüfsumme falsch (Check Sum Not Match)")); break;
     case FileIndexOut:     Serial.println(F("diese Nummer gibt es nicht (File Index Out of Bound)")); break;
     case FileMismatch:     Serial.println(F("Datei nicht gefunden (Cannot Find File)")); break;
     case Advertise:        Serial.println(F("spielt gerade eine Einblendung (In Advertise)")); break;
+    case 8:                Serial.println(F("Karte nicht lesbar (laut Datenblatt)")); break;
     default:               Serial.println(F("unbekannt")); break;
   }
 }
@@ -88,29 +97,54 @@ void zeigeMeldung(uint8_t typ, int wert) {
   }
 }
 
-// Fragt den DFPlayer nach seinem Zustand.
-// Ergebnis: 0 = keine Antwort, 1 = unlesbare Antwort, 2 = Antwort erhalten.
-byte pruefeVerbindung() {
-  int zustand = player.readState();
-  uint8_t typ = player.readType();
-  if (zustand >= 0) return 2;
-  if (typ == TimeOut) return 0;
-  if (typ == WrongStack) return 1;
-  if (typ == DFPlayerError) zeigeFehler(player.read());
-  return 2;                        // eine Antwort kam, nur keine Zustandsmeldung
+// Holt liegengebliebene Meldungen ab, damit die nächste Antwort
+// wirklich zur nächsten Frage gehört.
+void raeumeAuf() {
+  unsigned long start = millis();
+  while (millis() - start < 50) {
+    if (player.available()) zeigeMeldung(player.readType(), player.read());
+  }
+}
+
+// Stellt eine Frage an den DFPlayer und prüft, ob die Antwort dazu passt.
+// Ergebnis: die Zahl aus der Antwort oder -1 = keine passende Antwort.
+int frage(uint8_t was) {
+  for (byte versuch = 0; versuch < 2; versuch++) {
+    raeumeAuf();
+    int wert = -1;
+    switch (was) {
+      case FRAGE_ZUSTAND:        wert = player.readState(); break;
+      case FRAGE_LAUTSTAERKE:    wert = player.readVolume(); break;
+      case FRAGE_DATEIEN:        wert = player.readFileCounts(); break;
+      case FRAGE_AKTUELLE_DATEI: wert = player.readCurrentFileNumber(); break;
+      case FRAGE_ORDNER:         wert = player.readFolderCounts(); break;
+    }
+    if (wert >= 0 && player.readType() == DFPlayerFeedBack && player.readCommand() == was) return wert;
+    if (player.readType() == DFPlayerError) return -1;   // Fehlermeldung: nicht noch einmal fragen
+  }
+  return -1;
+}
+
+// Gibt eine Antwort aus; -1 heißt "keine Antwort".
+void zeigeWert(const __FlashStringHelper* name, int wert) {
+  Serial.print(name);
+  if (wert < 0) Serial.print(F("keine Antwort"));
+  else Serial.print(wert);
 }
 
 void zeigeInfo() {
-  Serial.print(F("Zustand: "));
-  Serial.print(player.readState());
-  Serial.print(F("  Lautstärke: "));
-  Serial.print(player.readVolume());
-  Serial.print(F("  Dateien: "));
-  Serial.print(player.readFileCounts());
-  Serial.print(F("  Ordner: "));
-  Serial.print(player.readFolderCounts());
-  Serial.print(F("  aktuelle Datei: "));
-  Serial.println(player.readCurrentFileNumber());
+  // erst alle Werte holen, dann ausgeben: so stehen Meldungen nicht mitten in der Zeile
+  int zustand = frage(FRAGE_ZUSTAND);
+  int lautst = frage(FRAGE_LAUTSTAERKE);
+  int dateien = frage(FRAGE_DATEIEN);
+  int ordner = frage(FRAGE_ORDNER);
+  int aktuell = frage(FRAGE_AKTUELLE_DATEI);
+  zeigeWert(F("Zustand: "), zustand);
+  zeigeWert(F("  Lautstärke: "), lautst);
+  zeigeWert(F("  Dateien: "), dateien);
+  zeigeWert(F("  Ordner: "), ordner);
+  zeigeWert(F("  aktuelle Datei: "), aktuell);
+  Serial.println();
   if (busyPin >= 0) {
     Serial.print(F("BUSY: "));
     Serial.println(digitalRead(busyPin) == LOW ? F("LOW, spielt") : F("HIGH, spielt nicht"));
@@ -121,19 +155,22 @@ void zeigeHilfe() {
   Serial.println(F("Befehle (eingeben, dann Enter):"));
   Serial.println(F("  5      fünfte Datei auf der Karte, in der Reihenfolge des Kopierens"));
   Serial.println(F("  m5     Datei /mp3/0005.mp3"));
-  Serial.println(F("  o1 5   Datei /01/005.mp3"));
+  Serial.println(F("  o1 5   Datei /01/005.mp3 (Ordner 1 bis 99, Datei 1 bis 255)"));
   Serial.println(F("  + / -  lauter / leiser"));
   Serial.println(F("  p      Pause,  w  weiter"));
-  Serial.println(F("  i      Zustand, Lautstärke, Anzahl Dateien"));
+  Serial.println(F("  i      Zustand, Lautstärke, Dateien, Ordner, aktuelle Datei"));
 }
 
 // Liest bis zu zwei Zahlen aus der Eingabe, z. B. "o1 5".
+// Zahlen über 9999 werden zu 10000, damit nichts überläuft.
 byte leseZahlen(const char* text, int* a, int* b) {
   byte anzahl = 0;
   int wert = -1;
   for (const char* c = text; ; c++) {
     if (*c >= '0' && *c <= '9') {
-      wert = (wert < 0 ? 0 : wert * 10) + (*c - '0');
+      if (wert < 0) wert = 0;
+      if (wert < 1000) wert = wert * 10 + (*c - '0');
+      else wert = 10000;
     } else {
       if (wert >= 0) {
         if (anzahl == 0) *a = wert; else *b = wert;
@@ -165,7 +202,7 @@ void fuehreAus(const char* befehl) {
     Serial.println(F("weiter"));
   } else if (art == 'i') {
     zeigeInfo();
-  } else if (art == 'm' && zahlen == 1) {
+  } else if (art == 'm' && zahlen == 1 && a >= 1 && a <= 9999) {
     Serial.print(F("spiele /mp3/"));
     if (a < 1000) Serial.print('0');
     if (a < 100) Serial.print('0');
@@ -173,13 +210,13 @@ void fuehreAus(const char* befehl) {
     Serial.print(a);
     Serial.println(F(".mp3"));
     player.playMp3Folder(a);
-  } else if (art == 'o' && zahlen == 2) {
+  } else if (art == 'o' && zahlen == 2 && a >= 1 && a <= 99 && b >= 1 && b <= 255) {
     Serial.print(F("spiele Ordner "));
     Serial.print(a);
     Serial.print(F(", Datei "));
     Serial.println(b);
     player.playFolder(a, b);
-  } else if (art >= '0' && art <= '9' && zahlen == 1) {
+  } else if (art >= '0' && art <= '9' && zahlen == 1 && a >= 1 && a <= 9999) {
     Serial.print(F("spiele Datei Nummer "));
     Serial.println(a);
     player.play(a);
@@ -192,7 +229,10 @@ void fuehreAus(const char* befehl) {
 
 void setup() {
   Serial.begin(115200);
-  if (busyPin >= 0) pinMode(busyPin, INPUT);
+  // Leonardo: bis 4 s auf den seriellen Monitor warten, sonst geht die Ausgabe verloren
+  while (!Serial && millis() < 4000) {}
+  // Pull-up: Ohne Kabel an BUSY liest der Pin HIGH statt Zufallswerte.
+  if (busyPin >= 0) pinMode(busyPin, INPUT_PULLUP);
 
 #if defined(ESP32)
   dfSerial.begin(9600, SERIAL_8N1, rxPin, txPin);
@@ -207,50 +247,56 @@ void setup() {
   Serial.println(F("Warte auf den DFPlayer, das dauert ein paar Sekunden ..."));
   delay(1000);                     // der DFPlayer braucht nach dem Einschalten etwas Zeit
 
-  // Schritt 1: Start mit Neustart des DFPlayers
-  bool bereit = player.begin(dfSerial, mitQuittung, true);
+  // Prüfung 1: Neustart des DFPlayers, bis 2 s auf "Karte bereit" warten
+  player.begin(dfSerial, mitQuittung, true);
+  uint8_t nachStart = player.readType();
   Serial.print(F("1. Start: "));
-  if (!mitQuittung) {
-    Serial.println(F("ohne Quittung, begin() meldet immer Erfolg. Schritt 2 zählt."));
-  } else if (bereit) {
+  if (nachStart == DFPlayerCardOnline) {
     Serial.println(F("DFPlayer meldet \"Karte bereit\"."));
+  } else if (nachStart == DFPlayerError) {
+    zeigeFehler(player.read());
   } else {
-    Serial.println(F("keine Meldung \"Karte bereit\" (das wäre \"Unable to begin\")."));
+    Serial.println(F("keine Meldung \"Karte bereit\". Prüfung 2 zeigt, ob er antwortet."));
   }
 
-  // Schritt 2: Antwortet der DFPlayer überhaupt?
+  // Prüfung 2: Antwortet der DFPlayer überhaupt?
+  int zustand = frage(FRAGE_ZUSTAND);
+  uint8_t antwortTyp = player.readType();
   Serial.print(F("2. Verbindung: "));
-  byte verbindung = pruefeVerbindung();
-  if (verbindung == 0) {
-    Serial.println(F("keine Antwort."));
-    Serial.println(F("   Prüfe: TX und RX über Kreuz? Pins wie oben? 5 V und GND? Pins gut gesteckt?"));
-    Serial.println(F("   Mit Nachbau: mitQuittung = false probieren."));
-  } else if (verbindung == 1) {
+  if (zustand >= 0) {
+    Serial.println(F("DFPlayer antwortet."));
+  } else if (antwortTyp == DFPlayerError) {
+    Serial.print(F("DFPlayer antwortet mit einer Fehlermeldung. "));
+    zeigeFehler(player.read());
+  } else if (antwortTyp == WrongStack) {
     Serial.println(F("Antwort unlesbar. Wackelkontakt, Störung oder falsche Pins."));
   } else {
-    Serial.println(F("DFPlayer antwortet."));
+    Serial.println(F("keine Antwort."));
+    Serial.println(F("   Prüfe: TX und RX über Kreuz? Pins wie oben? 5 V und GND? Pins gut gesteckt?"));
   }
 
-  // Schritt 3: Findet er Dateien auf der Karte?
-  int dateien = player.readFileCounts();
+  // Prüfung 3: Findet er Dateien auf der Karte?
+  int dateien = frage(FRAGE_DATEIEN);
   Serial.print(F("3. Karte: "));
   if (dateien > 0) {
     Serial.print(dateien);
     Serial.println(F(" Dateien gefunden (versteckte Dateien zählen mit)."));
-  } else {
+  } else if (dateien == 0) {
     Serial.println(F("keine Dateien gefunden. Karte, Format (FAT32) oder Kontakt prüfen."));
+  } else {
+    Serial.println(F("keine Antwort, siehe Prüfung 2."));
   }
 
-  // Schritt 4: erste Datei spielen
+  // Prüfung 4: erste Datei spielen
   player.volume(lautstaerke);
   player.play(1);
   Serial.println(F("4. Spiele die erste Datei auf der Karte ..."));
-  delay(1500);
+  delay(400);                      // kurz warten, bis BUSY umschaltet
   if (busyPin >= 0) {
     if (digitalRead(busyPin) == LOW) {
       Serial.println(F("   BUSY ist LOW: Der DFPlayer spielt. Hörst du nichts, prüfe den Lautsprecher."));
     } else {
-      Serial.println(F("   BUSY ist HIGH: Der DFPlayer spielt nicht. Datei oder Karte prüfen."));
+      Serial.println(F("   BUSY ist HIGH: Der DFPlayer spielt nicht (oder BUSY ist nicht angeschlossen)."));
     }
   }
 
@@ -265,12 +311,16 @@ void loop() {
   }
 
   // Befehle aus dem seriellen Monitor sammeln.
-  // Ein Befehl gilt als fertig bei Zeilenende oder nach 300 ms Pause.
+  // Ein Befehl ist fertig bei Zeilenende oder nach 300 ms Pause.
   while (Serial.available()) {
     char c = Serial.read();
     letztesZeichen = millis();
     if (c == '\n' || c == '\r') {
-      letztesZeichen = 0;          // sofort ausführen
+      if (eingabeLaenge > 0) {     // sofort ausführen, dann nächste Zeile
+        eingabe[eingabeLaenge] = '\0';
+        fuehreAus(eingabe);
+        eingabeLaenge = 0;
+      }
     } else if (eingabeLaenge < sizeof(eingabe) - 1) {
       eingabe[eingabeLaenge++] = c;
     }

@@ -2,6 +2,7 @@
 board arduino:avr:uno
 board arduino:avr:nano:cpu=atmega328old
 board arduino:avr:mega
+board arduino:avr:leonardo
 board arduino:megaavr:nona4809
 board esp32:esp32:esp32
 bibliothek DFRobotDFPlayerMini@1.0.6
